@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <title>ScoreZone – Matematikspil</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="stylesheet" href="https://scorezone.dk/assets/scorezone-season.css">
+  <script src="https://scorezone.dk/assets/scorezone-season.js" defer></script>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+
+  <style>
+    :root{
+      --bg:#050E3C;
+      --panel:rgba(0,36,85,.92);
+      --ink:#ffffff;
+      --muted:rgba(255,255,255,.78);
+      --line:rgba(255,255,255,.14);
+      --shadowSoft:0 12px 28px rgba(0,0,0,.22);
+      --shadow:0 18px 46px rgba(0,0,0,.28);
+    }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap{ max-width:980px; margin:0 auto; padding:32px 18px 48px; }
+
+    .hero{
+      padding:24px 22px;
+      border-radius:22px;
+      background: linear-gradient(180deg, rgba(0,36,85,.96), rgba(0,36,85,.86));
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      text-align:center;
+    }
+    .heroTop{
+      display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:6px;
+    }
+    .backLink{
+      display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:var(--ink);
+      font-weight:900; padding:8px 12px; border-radius:999px; border:1px solid var(--line);
+      background:rgba(255,255,255,.06); box-shadow:0 10px 22px rgba(0,0,0,.16);
+      transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+      user-select:none;
+    }
+    .backLink:hover{ transform:translateY(-1px); box-shadow:var(--shadowSoft); border-color:rgba(255,56,56,.55); }
+    .backLink:focus-visible{ outline:3px solid rgba(255,56,56,.55); outline-offset:2px; }
+    .hero h1{ margin:0; font-size:34px; font-weight:950; letter-spacing:.3px; flex:1 1 auto; min-width:220px; }
+    .heroLead{ margin:8px auto 0; max-width:680px; font-size:16px; font-weight:650; color:var(--muted); line-height:1.45; }
+
+    .langBar{
+      margin-top:12px; padding:10px 12px; border-radius:18px; border:1px solid var(--line);
+      background:var(--panel); box-shadow:var(--shadowSoft);
+    }
+    .langRowWrap{ display:flex; align-items:center; gap:10px; }
+    .langLabel{ font-weight:950; letter-spacing:.15px; font-size:14px; color:var(--ink); white-space:nowrap; margin-right:2px; }
+    .arrowBtn{
+      width:34px; height:34px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.06);
+      box-shadow:0 6px 16px rgba(0,0,0,.18); cursor:pointer; font-weight:950; color:var(--ink);
+      flex:0 0 auto; transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .arrowBtn:hover{ transform:translateY(-1px); box-shadow:0 12px 28px rgba(0,0,0,.24); border-color:rgba(255,56,56,.55); }
+    .arrowBtn:active{ transform:translateY(0px); }
+    .arrowBtn:focus-visible{ outline:3px solid rgba(255,56,56,.55); outline-offset:2px; }
+
+    .langRow{
+      display:flex; gap:10px; overflow-x:auto; scroll-behavior:smooth;
+      padding:2px 2px 4px; flex:1 1 auto; scrollbar-width:thin;
+    }
+    .langRow::-webkit-scrollbar{ height:10px; }
+    .langRow::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.22); border-radius:999px; }
+    .langRow::-webkit-scrollbar-track{ background:rgba(255,255,255,.08); border-radius:999px; }
+
+    .langChip{
+      border:1px solid var(--line); background:rgba(255,255,255,.06); box-shadow:0 10px 22px rgba(0,0,0,.18);
+      border-radius:999px; padding:8px 12px; display:flex; align-items:center; gap:8px; cursor:pointer;
+      white-space:nowrap; font-weight:850; color:var(--ink);
+      transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .langChip:hover{ transform:translateY(-1px); box-shadow:0 18px 34px rgba(0,0,0,.24); border-color:rgba(255,56,56,.55); }
+    .langChip[aria-selected="true"]{
+      background:rgba(220,0,0,.22); border-color:rgba(255,56,56,.70); box-shadow:0 18px 40px rgba(220,0,0,.18);
+    }
+    .langChip:focus-visible{ outline:3px solid rgba(255,56,56,.55); outline-offset:2px; }
+
+    .tiles{ margin-top:18px; display:grid; grid-template-columns:repeat(3, minmax(220px,1fr)); gap:14px; }
+    .tile{
+      display:flex; gap:12px; align-items:center; text-decoration:none; padding:14px; border-radius:16px;
+      border:1px solid var(--line); background:var(--panel); box-shadow:var(--shadowSoft); color:inherit; min-height:74px;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .tile:hover{ transform:translateY(-2px); box-shadow:var(--shadow); border-color:rgba(255,56,56,.55); }
+    .tile:focus-visible{ outline:3px solid rgba(255,56,56,.55); outline-offset:2px; }
+
+    .icon{
+      width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+      font-size:22px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.10); flex:0 0 auto;
+    }
+    .text{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .title{ font-weight:950; letter-spacing:.15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); }
+    .sub{ font-size:13px; color:var(--muted); font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    @media (max-width:900px){
+      .tiles{grid-template-columns:1fr;}
+      .hero h1{font-size:30px;}
+      .wrap{padding-top:26px;}
+      .arrowBtn{display:none;}
+      .langLabel{display:none;}
+      .heroTop{justify-content:center;}
+      .backLink{order:2}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="heroTop">
+        <a class="backLink" href="/math/" aria-label="Back to math">← <span data-i18n="back.home">Math</span></a>
+        <h1 data-i18n="hero.title">Math games</h1>
+      </div>
+      <p class="heroLead" data-i18n="hero.lead">
+        Choose a math game.
+      </p>
+    </section>
+
+    <section class="langBar" aria-label="Language selector">
+      <div class="langRowWrap">
+        <div class="langLabel" data-i18n="lang.label">Language</div>
+        <button class="arrowBtn" id="langPrev" type="button" aria-label="Scroll languages left">‹</button>
+        <div class="langRow" id="langRow" role="listbox" aria-label="Languages" tabindex="0"></div>
+        <button class="arrowBtn" id="langNext" type="button" aria-label="Scroll languages right">›</button>
+      </div>
+    </section>
+
+    <main class="tiles" aria-label="Math games">
+      <a class="tile" href="https://timetable-clowns.onrender.com" target="_blank" rel="noopener">
+        <div class="icon">🤡</div>
+        <div class="text">
+          <div class="title" data-i18n="tile.clowns.title">Timetable Clowns</div>
+          <div class="sub" data-i18n="tile.clowns.sub">Multiplayer times tables game</div>
+        </div>
+      </a>
+    </main>
+  </div>
+
+  <script>
+    // --- Math hub: same language system as landing, plus auto-pass ?lang=xx on same-origin links ---
+    (function(){
+      const LANG_KEY = "scorezone_lang";
+      const languages = [
+        { code: "da", label: "Dansk",   flag: "🇩🇰" },
+        { code: "en", label: "English", flag: "🇬🇧" },
+        { code: "de", label: "Deutsch", flag: "🇩🇪" },
+        { code: "es", label: "Español", flag: "🇪🇸" }
+      ];
+      function isSupported(code){ return languages.some(l => l.code === code); }
+
+      const I18N = {
+        da: {
+          "lang.label":"Sprog",
+          "back.home":"Matematik",
+          "hero.title":"Matematikspil",
+          "hero.lead":"Vælg et matematikspil.",
+          "tile.clowns.title":"Timetable Clowns",
+          "tile.clowns.sub":"Multiplayer gangetabeller"
+
+        },
+        en: {
+          "lang.label":"Language",
+          "back.home":"Math",
+          "hero.title":"Math games",
+          "hero.lead":"Choose a math game.",
+          "tile.clowns.title":"Timetable Clowns",
+          "tile.clowns.sub":"Multiplayer times tables game"
+
+        },
+        de: {
+          "lang.label":"Sprache",
+          "back.home":"Mathe",
+          "hero.title":"Mathespiele",
+          "hero.lead":"Wähle ein Mathespiel.",
+          "tile.clowns.title":"Timetable Clowns",
+          "tile.clowns.sub":"Multiplayer-Einmaleins-Spiel"
+
+        },
+        es: {
+          "lang.label":"Idioma",
+          "back.home":"Matemáticas",
+          "hero.title":"Juegos de matemáticas",
+          "hero.lead":"Elige un juego de matemáticas.",
+          "tile.clowns.title":"Timetable Clowns",
+          "tile.clowns.sub":"Juego multijugador de tablas de multiplicar"
+
+        }
+      };
+
+      const row = document.getElementById("langRow");
+      const prevBtn = document.getElementById("langPrev");
+      const nextBtn = document.getElementById("langNext");
+
+      function readLangFromUrl(){
+        const url = new URL(window.location.href);
+        const lang = url.searchParams.get("lang");
+        return (lang && isSupported(lang)) ? lang : null;
+      }
+      function browserLang(){
+        const raw = (navigator.language || "da").toLowerCase();
+        const base = raw.split("-")[0];
+        return isSupported(base) ? base : "da";
+      }
+      function getSavedLang(){
+        const saved = localStorage.getItem(LANG_KEY);
+        return (saved && isSupported(saved)) ? saved : null;
+      }
+      function setSavedLang(code){
+        if(isSupported(code)) localStorage.setItem(LANG_KEY, code);
+      }
+      function currentLang(){
+        const urlLang = readLangFromUrl();
+        if(urlLang){ setSavedLang(urlLang); return urlLang; }
+        const saved = getSavedLang();
+        if(saved) return saved;
+        const b = browserLang();
+        setSavedLang(b);
+        return b;
+      }
+
+      function applyLanguage(lang){
+        const dict = I18N[lang] || I18N.da;
+        document.querySelectorAll("[data-i18n]").forEach(node => {
+          const key = node.getAttribute("data-i18n");
+          const value = dict[key];
+          if(typeof value === "string") node.textContent = value;
+        });
+        document.documentElement.lang = lang;
+      }
+
+      function updateUrlLang(lang){
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", lang);
+        history.replaceState(null, "", url.toString());
+      }
+
+      function renderLanguages(){
+        row.innerHTML = "";
+        const selected = currentLang();
+        for(const lang of languages){
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "langChip";
+          btn.setAttribute("role","option");
+          btn.dataset.lang = lang.code;
+          btn.setAttribute("aria-selected", (lang.code === selected) ? "true" : "false");
+          btn.innerHTML = `<span aria-hidden="true">${lang.flag}</span><span>${lang.label}</span>`;
+          btn.addEventListener("click", () => {
+            setSavedLang(lang.code);
+            applyLanguage(lang.code);
+            updateSelectedUI(lang.code);
+            updateUrlLang(lang.code);
+          });
+          row.appendChild(btn);
+        }
+      }
+
+      function updateSelectedUI(code){
+        row.querySelectorAll(".langChip").forEach(chip => {
+          const on = chip.dataset.lang === code;
+          chip.setAttribute("aria-selected", on ? "true" : "false");
+          if(on) chip.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
+        });
+      }
+
+      function scrollRow(dir){
+        const amount = Math.max(220, Math.floor(row.clientWidth * 0.8));
+        row.scrollBy({ left: dir * amount, behavior: "smooth" });
+      }
+      prevBtn.addEventListener("click", () => scrollRow(-1));
+      nextBtn.addEventListener("click", () => scrollRow(1));
+      row.addEventListener("keydown", (e) => {
+        if(e.key === "ArrowLeft") scrollRow(-1);
+        if(e.key === "ArrowRight") scrollRow(1);
+      });
+
+      function withLangParam(href, lang){
+        const url = new URL(href, window.location.href);
+        url.searchParams.set("lang", lang);
+        return url.toString();
+      }
+
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("a");
+        if(!a) return;
+        if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+        const href = a.getAttribute("href");
+        if(!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
+
+        const url = new URL(href, window.location.href);
+        if(url.origin !== window.location.origin) return;
+        if(url.searchParams.get("lang")) return;
+
+        e.preventDefault();
+        window.location.href = withLangParam(url.toString(), currentLang());
+      }, true);
+
+      const lang = currentLang();
+      renderLanguages();
+      applyLanguage(lang);
+      updateSelectedUI(lang);
+      updateUrlLang(lang);
+    })();
+  </script>
+</body>
+</html>
