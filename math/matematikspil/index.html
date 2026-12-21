@@ -150,6 +150,13 @@
           <div class="sub" data-i18n="tile.attack.sub">Coordinate battleship · Danish · Beta</div>
         </div>
       </a>
+      <a class="tile" href="https://sector-360.onrender.com" data-sector-link target="_blank" rel="noopener">
+        <div class="icon">🚀</div>
+        <div class="text">
+          <div class="title">Sector 360</div>
+          <div class="sub" data-i18n="tile.sector.sub">Space battle with angles · Beta</div>
+        </div>
+      </a>
     </main>
   </div>
 
@@ -173,7 +180,8 @@
           "hero.lead":"Vælg et matematikspil.",
           "tile.clowns.title":"Timetable Clowns",
           "tile.clowns.sub":"Multiplayer gangetabeller",
-          "tile.attack.sub":"Sænke slagskibe med koordinater · Beta"
+          "tile.attack.sub":"Sænke slagskibe med koordinater · Beta",
+          "tile.sector.sub":"Rumkamp med vinkler og grader · Beta"
 
         },
         en: {
@@ -183,7 +191,8 @@
           "hero.lead":"Choose a math game.",
           "tile.clowns.title":"Timetable Clowns",
           "tile.clowns.sub":"Multiplayer times tables game",
-          "tile.attack.sub":"Coordinate battleship · Danish · Beta"
+          "tile.attack.sub":"Coordinate battleship · Danish · Beta",
+          "tile.sector.sub":"Space battle with angles · Beta"
 
         },
         de: {
@@ -193,7 +202,8 @@
           "hero.lead":"Wähle ein Mathespiel.",
           "tile.clowns.title":"Timetable Clowns",
           "tile.clowns.sub":"Multiplayer-Einmaleins-Spiel",
-          "tile.attack.sub":"Koordinaten-Schiffeversenken · Dänisch · Beta"
+          "tile.attack.sub":"Koordinaten-Schiffeversenken · Dänisch · Beta",
+          "tile.sector.sub":"Weltraumkampf mit Winkeln · Beta"
 
         },
         es: {
@@ -203,7 +213,8 @@
           "hero.lead":"Elige un juego de matemáticas.",
           "tile.clowns.title":"Timetable Clowns",
           "tile.clowns.sub":"Juego multijugador de tablas de multiplicar",
-          "tile.attack.sub":"Hundir la flota con coordenadas · Danés · Beta"
+          "tile.attack.sub":"Hundir la flota con coordenadas · Danés · Beta",
+          "tile.sector.sub":"Batalla espacial con ángulos · Beta"
 
         }
       };
@@ -247,6 +258,8 @@
           if(typeof value === "string") node.textContent = value;
         });
         document.documentElement.lang = lang;
+        const sectorLink = document.querySelector('[data-sector-link]');
+        if(sectorLink){const url = new URL(sectorLink.href);url.searchParams.set('lang',lang);sectorLink.href=url.toString();}
       }
 
       function updateUrlLang(lang){
